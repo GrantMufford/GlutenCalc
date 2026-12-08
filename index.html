@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GlutenCalc: Flour Protein & Vital Wheat Gluten Substitution Calculator</title>
+<meta name="description" content="Free Vital Wheat Gluten substitution calculator for bakers. Find out how much base flour to replace with gluten to hit your target protein percentage without changing total recipe weight.">
+<meta name="theme-color" content="#4a2e1c">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7025951190938036"
+     crossorigin="anonymous"></script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234a2e1c'/%3E%3Cpath d='M32 14v36M32 22c-6-4-12-2-12 4s6 8 12 4M32 32c-6-4-12-2-12 4s6 8 12 4M32 22c6-4 12-2 12 4s-6 8-12 4M32 32c6-4 12-2 12 4s-6 8-12 4' stroke='%23c9952e' stroke-width='3.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --cream: #f6ecd9;
+    --paper: #fbf5e9;
+    --paper-edge: #e8d8bb;
+    --wood-dark: #3a2416;
+    --wood: #5a3a24;
+    --wood-light: #8a5a36;
+    --brown-ink: #3b2a1e;
+    --muted: #7a624c;
+    --rust: #a8462c;
+    --rust-dark: #87351f;
+    --mustard: #c9952e;
+    --sage: #6f7a4f;
+    --radius: 18px;
+    --shadow: 0 2px 0 rgba(58, 36, 22, .25), 0 10px 24px -8px rgba(58, 36, 22, .45);
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+    --slab: "Rockwell", "Roboto Slab", "Clarendon", "Courier New", Georgia, serif;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+
+  body {
+    margin: 0;
+    color: var(--brown-ink);
+    font-family: var(--serif);
+    font-size: 17px;
+    line-height: 1.55;
+    background: var(--wood);
+    min-height: 100vh;
+    padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  }
+
+  .wrap { max-width: 640px; margin: 0 auto; padding: 20px 14px 48px; }
+
+  /* Header sign */
+  header.sign {
+    text-align: center;
+    color: var(--cream);
+    padding: 18px 8px 6px;
+  }
+  h1 {
+    font-family: var(--slab);
+    font-weight: 700;
+    font-size: clamp(30px, 9vw, 46px);
+    line-height: 1.05;
+    margin: 8px 0 6px;
+    text-shadow: 0 2px 0 rgba(0,0,0,.35);
+  }
+  h1 small {
+    display: block;
+    font-family: var(--serif);
+    font-style: italic;
+    font-weight: 400;
+    font-size: .42em;
+    color: #e9d6b4;
+    margin-top: 6px;
+    letter-spacing: .01em;
+  }
+
+  /* Paper card */
+  .card {
+    background: var(--paper);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    border: 1px solid var(--paper-edge);
+    padding: 22px 18px;
+    margin-top: 18px;
+  }
+
+  .intro p { margin: 0 0 10px; }
+  .intro p:last-child { margin-bottom: 0; }
+  .intro strong { color: var(--rust-dark); }
+
+  h2 {
+    font-family: var(--slab);
+    font-size: 22px;
+    margin: 0 0 14px;
+    color: var(--wood-dark);
+    display: flex; align-items: center; gap: 10px;
+  }
+  h2::after { content: ""; flex: 1; height: 2px; background: repeating-linear-gradient(90deg, var(--paper-edge) 0 8px, transparent 8px 14px); }
+
+  /* Tabs */
+  .tabs {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 6px;
+    background: var(--wood-dark);
+    padding: 6px; border-radius: 16px;
+    box-shadow: inset 0 2px 6px rgba(0,0,0,.4);
+  }
+  .tab {
+    appearance: none; border: 0; cursor: pointer;
+    min-height: 56px; padding: 10px 8px;
+    border-radius: 12px;
+    font-family: var(--slab); font-size: 16px; font-weight: 700;
+    color: #e9d6b4; background: transparent;
+    transition: background .2s, color .2s, transform .1s;
+  }
+  .tab[aria-selected="true"] {
+    background: var(--cream); color: var(--wood-dark);
+    box-shadow: 0 2px 0 rgba(0,0,0,.25);
+  }
+  .tab:active { transform: scale(.98); }
+
+  .panel { padding-top: 20px; }
+  .panel[hidden] { display: none; }
+
+  .field { margin-bottom: 22px; }
+  .label {
+    display: block;
+    font-family: var(--slab); font-weight: 700;
+    font-size: 15px; letter-spacing: .04em; text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+
+  /* Two-column grid for percentage inputs */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* Number input */
+  .num-wrap { position: relative; }
+  input[type="number"] {
+    width: 100%; min-height: 64px;
+    padding: 12px 54px 12px 16px;
+    font-family: var(--slab); font-size: 26px; font-weight: 700;
+    color: var(--wood-dark);
+    background: #fffaf0;
+    border: 2px solid var(--paper-edge);
+    border-radius: 14px;
+    box-shadow: inset 0 2px 4px rgba(58,36,22,.12);
+  }
+  input[type="number"]:focus { outline: none; border-color: var(--mustard); box-shadow: 0 0 0 4px rgba(201,149,46,.25); }
+  .num-wrap .unit {
+    position: absolute; right: 16px; top: 50%; transform: translateY(-50%);
+    font-family: var(--slab); font-size: 20px; color: var(--muted); pointer-events: none;
+  }
+
+  /* Quick preset pills */
+  .presets {
+    display: flex; flex-wrap: wrap; gap: 6px;
+    margin-top: 8px;
+  }
+  .pill {
+    appearance: none; cursor: pointer;
+    padding: 5px 10px;
+    border-radius: 99px;
+    border: 1px solid var(--paper-edge);
+    background: var(--cream);
+    color: var(--wood-dark);
+    font-family: var(--sans); font-size: 12px; font-weight: 600;
+    transition: background .15s, border-color .15s;
+  }
+  .pill:hover { border-color: var(--mustard); background: #fffaf0; }
+
+  /* VWG Protein toggles */
+  .toggles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .toggle {
+    appearance: none; cursor: pointer;
+    min-height: 72px; padding: 10px 6px;
+    border-radius: 14px;
+    border: 2px solid var(--paper-edge);
+    background: #fffaf0;
+    color: var(--wood-dark);
+    font-family: var(--slab);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    transition: background .15s, border-color .15s, transform .1s, box-shadow .15s;
+    box-shadow: 0 2px 0 var(--paper-edge);
+  }
+  .toggle .name { font-size: 18px; font-weight: 700; line-height: 1.1; }
+  .toggle .sub-lbl { font-family: var(--sans); font-size: 12px; color: var(--muted); }
+  .toggle[aria-pressed="true"] {
+    background: var(--wood-dark); border-color: var(--wood-dark); color: var(--cream);
+    box-shadow: 0 2px 0 #1e120a, inset 0 0 0 2px var(--mustard);
+  }
+  .toggle[aria-pressed="true"] .sub-lbl { color: #e9d6b4; }
+  .toggle:active { transform: translateY(2px); box-shadow: none; }
+
+  /* Primary button */
+  .btn {
+    appearance: none; border: 0; cursor: pointer;
+    width: 100%; min-height: 64px;
+    border-radius: 16px;
+    font-family: var(--slab); font-size: 21px; font-weight: 700; letter-spacing: .03em;
+    color: #fff7ea;
+    background: linear-gradient(180deg, #bd5536, var(--rust) 55%, var(--rust-dark));
+    box-shadow: 0 4px 0 #5f2414, 0 10px 18px -6px rgba(95,36,20,.6);
+    text-shadow: 0 1px 0 rgba(0,0,0,.25);
+    transition: transform .08s, box-shadow .08s;
+  }
+  .btn:active { transform: translateY(4px); box-shadow: 0 0 0 #5f2414; }
+
+  :focus-visible { outline: 3px solid var(--mustard); outline-offset: 3px; }
+
+  /* Responsive advertising space */
+  .ad-placeholder {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    min-height: clamp(100px, 25vw, 140px);
+    margin-top: 22px;
+    padding: 16px;
+    border: 1px solid var(--paper-edge);
+    border-radius: 14px;
+    background: var(--cream);
+    color: var(--muted);
+    font-family: var(--sans);
+    font-size: 12px;
+    letter-spacing: .1em;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  /* Result */
+  .result {
+    margin-top: 22px;
+    min-height: 120px;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center;
+    padding: 22px 16px;
+    border-radius: 16px;
+    border: 2px dashed #d6bf98;
+    background: #f3e6cd;
+  }
+  .result .placeholder { color: var(--muted); font-style: italic; font-size: 17px; }
+  .result .answer {
+    font-family: var(--slab);
+    font-size: clamp(22px, 6.5vw, 29px);
+    line-height: 1.3;
+    font-weight: 700;
+    color: var(--wood-dark);
+  }
+  .result .answer b { color: var(--rust); font-size: 1.25em; white-space: nowrap; }
+  .result .sub { margin-top: 10px; font-family: var(--sans); font-size: 14px; color: var(--muted); line-height: 1.45; }
+  .result .breakdown {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed #d6bf98;
+    width: 100%;
+    display: flex; justify-content: space-around; gap: 8px;
+    font-family: var(--sans); font-size: 13px; color: var(--brown-ink);
+  }
+  .result .breakdown span strong { display: block; font-family: var(--slab); font-size: 16px; color: var(--wood-dark); }
+  .result.pop { animation: pop .35s ease-out; }
+  @keyframes pop { 0% { transform: scale(.96); opacity: .4; } 100% { transform: scale(1); opacity: 1; } }
+
+  .disclaimer {
+    margin: 12px 4px 0;
+    font-family: var(--sans);
+    font-size: 13px; line-height: 1.45;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  /* FAQ */
+  .faq details {
+    border-bottom: 2px dashed var(--paper-edge);
+  }
+  .faq details:last-of-type { border-bottom: 0; }
+  .faq summary {
+    list-style: none; cursor: pointer;
+    display: flex; align-items: center; gap: 12px;
+    min-height: 60px; padding: 12px 2px;
+    font-family: var(--slab); font-weight: 700; font-size: 17px; line-height: 1.3;
+    color: var(--wood-dark);
+  }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after {
+    content: "+"; margin-left: auto; flex: 0 0 34px; height: 34px;
+    display: grid; place-items: center;
+    border-radius: 50%; background: var(--cream); border: 2px solid var(--paper-edge);
+    font-size: 22px; color: var(--rust); transition: transform .2s;
+  }
+  .faq details[open] summary::after { content: "–"; }
+  .faq .a { padding: 0 2px 16px; font-size: 16px; }
+  .faq .a p { margin: 0 0 8px; }
+  .faq table { width: 100%; border-collapse: collapse; font-family: var(--sans); font-size: 14px; margin: 6px 0 10px; }
+  .faq th, .faq td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--paper-edge); }
+  .faq th { color: var(--muted); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; }
+
+  footer {
+    text-align: center; color: #e9d6b4; font-family: var(--sans); font-size: 13px;
+    margin-top: 26px; opacity: .85;
+  }
+
+  @media (min-width: 600px) {
+    .wrap { padding-top: 32px; }
+    .card { padding: 28px 28px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="sign">
+    <h1>GlutenCalc<small>Flour Protein &amp; Vital Wheat Gluten Substitution Calculator</small></h1>
+  </header>
+
+  <!-- SEO intro -->
+  <section class="card intro" aria-label="About this calculator">
+    <p>Need strong bread flour but only have plain flour in the pantry? <strong>GlutenCalc</strong> calculates the exact grams of <strong>Vital Wheat Gluten (VWG)</strong> to substitute into your base flour to hit your target protein percentage—keeping your <strong>total flour weight and overall recipe weight completely unchanged</strong>.</p>
+    <p>Simply remove the calculated weight of base flour and replace it with Vital Wheat Gluten so every other baker's percentage in your recipe stays accurate.</p>
+  </section>
+
+  <!-- Tool -->
+  <main class="card" id="tool">
+    <div class="tabs" role="tablist" aria-label="Calculator mode">
+      <button class="tab" role="tab" id="tab-boost" aria-controls="panel-boost" aria-selected="true">Boost Flour Protein</button>
+      <button class="tab" role="tab" id="tab-check" aria-controls="panel-check" aria-selected="false" tabindex="-1">Check Blend %</button>
+    </div>
+
+    <!-- Tab 1: Calculate VWG substitution -->
+    <section class="panel" id="panel-boost" role="tabpanel" aria-labelledby="tab-boost">
+      <div class="field">
+        <label class="label" for="flourWeight">Total recipe flour weight</label>
+        <div class="num-wrap">
+          <input type="number" id="flourWeight" inputmode="decimal" min="1" max="50000" step="1" value="500" placeholder="e.g. 500">
+          <span class="unit">g</span>
+        </div>
+        <div class="presets" aria-label="Common flour weights">
+          <button type="button" class="pill" data-target="flourWeight" data-val="500">500g (1 Loaf)</button>
+          <button type="button" class="pill" data-target="flourWeight" data-val="750">750g</button>
+          <button type="button" class="pill" data-target="flourWeight" data-val="1000">1000g (1 kg)</button>
+        </div>
+      </div>
+
+      <div class="field grid-2">
+        <div>
+          <label class="label" for="baseProtein">Current protein</label>
+          <div class="num-wrap">
+            <input type="number" id="baseProtein" inputmode="decimal" min="1" max="30" step="0.1" value="10.0">
+            <span class="unit">%</span>
+          </div>
+          <div class="presets">
+            <button type="button" class="pill" data-target="baseProtein" data-val="10.0">Plain 10%</button>
+            <button type="button" class="pill" data-target="baseProtein" data-val="11.5">Bakers 11.5%</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="label" for="targetProtein">Target protein</label>
+          <div class="num-wrap">
+            <input type="number" id="targetProtein" inputmode="decimal" min="1" max="40" step="0.1" value="13.0">
+            <span class="unit">%</span>
+          </div>
+          <div class="presets">
+            <button type="button" class="pill" data-target="targetProtein" data-val="12.5">Bread 12.5%</button>
+            <button type="button" class="pill" data-target="targetProtein" data-val="14.0">Pizza/Bagel 14%</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" id="vwg-label">Vital wheat gluten protein %</span>
+        <div class="toggles" role="group" aria-labelledby="vwg-label">
+          <button type="button" class="toggle" data-vwg="75" aria-pressed="true">
+            <span class="name">75%</span>
+            <span class="sub-lbl">Standard VWG</span>
+          </button>
+          <button type="button" class="toggle" data-vwg="77" aria-pressed="false">
+            <span class="name">77%</span>
+            <span class="sub-lbl">Mid-grade</span>
+          </button>
+          <button type="button" class="toggle" data-vwg="80" aria-pressed="false">
+            <span class="name">80%</span>
+            <span class="sub-lbl">High-purity</span>
+          </button>
+        </div>
+      </div>
+
+      <button class="btn" id="calcBoost" type="button">Calculate Substitution</button>
+
+      <aside class="ad-placeholder" aria-label="Advertisement">Advertisement</aside>
+
+      <div class="result" id="resultBoost" aria-live="polite">
+        <span class="placeholder">Enter your total flour weight and protein percentages, then tap Calculate.</span>
+      </div>
+      <p class="disclaimer">Check the nutrition panel on your flour and Vital Wheat Gluten packets (protein per 100g = protein %) for the most accurate result.</p>
+    </section>
+
+    <!-- Tab 2: Reverse check -->
+    <section class="panel" id="panel-check" role="tabpanel" aria-labelledby="tab-check" hidden>
+      <div class="field grid-2">
+        <div>
+          <label class="label" for="checkTotalWeight">Total flour blend</label>
+          <div class="num-wrap">
+            <input type="number" id="checkTotalWeight" inputmode="decimal" min="1" max="50000" step="1" value="500">
+            <span class="unit">g</span>
+          </div>
+        </div>
+        <div>
+          <label class="label" for="checkBaseProtein">Base flour %</label>
+          <div class="num-wrap">
+            <input type="number" id="checkBaseProtein" inputmode="decimal" min="1" max="30" step="0.1" value="10.0">
+            <span class="unit">%</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label class="label" for="checkVwgWeight">Vital wheat gluten substituted</label>
+        <div class="num-wrap">
+          <input type="number" id="checkVwgWeight" inputmode="decimal" min="0" max="5000" step="0.5" value="25">
+          <span class="unit">g</span>
+        </div>
+      </div>
+
+      <button class="btn" id="calcCheck" type="button">Calculate Resulting %</button>
+
+      <aside class="ad-placeholder" aria-label="Advertisement">Advertisement</aside>
+
+      <div class="result" id="resultCheck" aria-live="polite">
+        <span class="placeholder">Enter your total blend weight and substituted gluten weight to see the resulting protein %.</span>
+      </div>
+    </section>
+  </main>
+
+  <!-- FAQ -->
+  <section class="card faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">Baking Notes &amp; FAQ</h2>
+
+    <details>
+      <summary>How is the gluten substitution calculated?</summary>
+      <div class="a">
+        <p>To keep your total flour weight (and overall recipe weight) unchanged, every gram of Vital Wheat Gluten added replaces one gram of base flour. The exact formula is:</p>
+        <p><strong>Gluten (g) = Total Flour (g) &times; (Target % &minus; Base %) &divide; (VWG % &minus; Base %)</strong></p>
+        <p><strong>Adjusted Base Flour (g) = Total Flour (g) &minus; Gluten (g)</strong></p>
+      </div>
+    </details>
+
+    <details>
+      <summary>Does replacing flour with gluten affect dough hydration?</summary>
+      <div class="a">
+        <p>Because your total flour weight stays identical, your recipe's stated hydration percentage remains unchanged. However, Vital Wheat Gluten absorbs slightly more water than starch, so your dough may feel a touch firmer—add 1–2 teaspoons of extra water if needed while mixing.</p>
+      </div>
+    </details>
+
+    <details>
+      <summary>What protein % do I need for different breads?</summary>
+      <div class="a">
+        <table>
+          <thead><tr><th>Bake Style</th><th>Ideal Protein %</th></tr></thead>
+          <tbody>
+            <tr><td>Cakes, Biscuits &amp; Pastry</td><td>8.0% – 9.5%</td></tr>
+            <tr><td>Standard Sandwich Loaf</td><td>11.5% – 12.5%</td></tr>
+            <tr><td>Sourdough &amp; Artisan Boules</td><td>12.5% – 13.5%</td></tr>
+            <tr><td>Neapolitan Pizza, Bagels &amp; Pretzels</td><td>13.5% – 14.5%</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+  </section>
+
+  <footer>GlutenCalc · Constant-Weight Flour Substitution Tool · Works offline</footer>
+</div>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How is the vital wheat gluten substitution calculated?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Gluten (g) = Total Flour (g) × (Target % - Base %) ÷ (VWG % - Base %). Subtract this amount from your base flour so the overall flour and recipe weight remains unchanged." }
+    },
+    {
+      "@type": "Question",
+      "name": "Does replacing flour with vital wheat gluten affect dough hydration?",
+      "acceptedAnswer": { "@type": "Answer", "text": "Total flour weight and recipe hydration percentage stay identical, though vital wheat gluten absorbs slightly more water than plain starch so you may wish to add a splash of water if the dough feels stiff." }
+    }
+  ]
+}
+</script>
+
+<script>
+(function () {
+  "use strict";
+
+  var vwgProtein = 75;
+
+  function fmt(n, decimals) {
+    var d = decimals === undefined ? 1 : decimals;
+    var factor = Math.pow(10, d);
+    var r = Math.round(n * factor) / factor;
+    return r.toLocaleString(undefined, { maximumFractionDigits: d });
+  }
+
+  // Tabs
+  var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+  function selectTab(tab) {
+    tabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute("aria-selected", String(on));
+      t.tabIndex = on ? 0 : -1;
+      document.getElementById(t.getAttribute("aria-controls")).hidden = !on;
+    });
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { selectTab(t); });
+    t.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+        var next = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+        selectTab(next); next.focus(); e.preventDefault();
+      }
+    });
+  });
+
+  // Preset pills
+  document.querySelectorAll(".pill").forEach(function (pill) {
+    pill.addEventListener("click", function () {
+      var input = document.getElementById(pill.getAttribute("data-target"));
+      input.value = pill.getAttribute("data-val");
+    });
+  });
+
+  // VWG Protein toggles
+  var vwgButtons = document.querySelectorAll("[data-vwg]");
+  vwgButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      vwgProtein = parseFloat(btn.getAttribute("data-vwg"));
+      vwgButtons.forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+    });
+  });
+
+  function show(el, html) {
+    el.innerHTML = html;
+    el.classList.remove("pop");
+    void el.offsetWidth;
+    el.classList.add("pop");
+  }
+
+  // Tab 1: Constant-Weight Substitution
+  var resultBoost = document.getElementById("resultBoost");
+  function calculateBoost() {
+    var wTotal = parseFloat(document.getElementById("flourWeight").value);
+    var pBase = parseFloat(document.getElementById("baseProtein").value);
+    var pTarget = parseFloat(document.getElementById("targetProtein").value);
+
+    if (!isFinite(wTotal) || wTotal <= 0) {
+      show(resultBoost, '<span class="placeholder">Please enter a total flour weight greater than 0 g.</span>');
+      return;
+    }
+    if (!isFinite(pBase) || !isFinite(pTarget) || pBase <= 0 || pTarget <= 0) {
+      show(resultBoost, '<span class="placeholder">Please enter valid protein percentages.</span>');
+      return;
+    }
+    if (pTarget <= pBase) {
+      show(resultBoost, '<span class="placeholder">Your target protein (' + fmt(pTarget) + '%) is already equal to or lower than your base flour (' + fmt(pBase) + '%). No substitution needed!</span>');
+      return;
+    }
+    if (pTarget >= vwgProtein) {
+      show(resultBoost, '<span class="placeholder">Target protein must be lower than your Vital Wheat Gluten protein (' + vwgProtein + '%).</span>');
+      return;
+    }
+
+    // Constant-weight substitution:
+    // W_vwg = W_total * (P_target - P_base) / (P_vwg - P_base)
+    // W_base_new = W_total - W_vwg
+    var glutenGrams = wTotal * (pTarget - pBase) / (vwgProtein - pBase);
+    var adjustedFlour = wTotal - glutenGrams;
+    var subPct = (glutenGrams / wTotal) * 100;
+
+    show(resultBoost,
+      '<div class="answer">Use <b>' + fmt(adjustedFlour, 1) + ' g</b> flour + <b>' + fmt(glutenGrams, 1) + ' g</b> gluten</div>' +
+      '<div class="sub">Remove ' + fmt(glutenGrams, 1) + ' g of base flour and replace with Vital Wheat Gluten (' + fmt(subPct, 1) + '% of blend)</div>' +
+      '<div class="breakdown">' +
+        '<span><strong>' + fmt(wTotal, 0) + ' g</strong>Total Flour</span>' +
+        '<span><strong>' + fmt(pTarget, 1) + '%</strong>Target Protein</span>' +
+        '<span><strong>0 g</strong>Net Weight Change</span>' +
+      '</div>'
+    );
+  }
+
+  document.getElementById("calcBoost").addEventListener("click", calculateBoost);
+
+  // Tab 2: Reverse check for constant-weight blend
+  var resultCheck = document.getElementById("resultCheck");
+  function calculateCheck() {
+    var wTotal = parseFloat(document.getElementById("checkTotalWeight").value);
+    var pBase = parseFloat(document.getElementById("checkBaseProtein").value);
+    var g = parseFloat(document.getElementById("checkVwgWeight").value);
+
+    if (!isFinite(wTotal) || wTotal <= 0 || !isFinite(pBase) || pBase < 0 || !isFinite(g) || g < 0) {
+      show(resultCheck, '<span class="placeholder">Please enter valid weights and protein percentages.</span>');
+      return;
+    }
+    if (g > wTotal) {
+      show(resultCheck, '<span class="placeholder">Substituted gluten cannot exceed total flour blend weight.</span>');
+      return;
+    }
+
+    var baseFlourUsed = wTotal - g;
+    var totalProteinGrams = (baseFlourUsed * (pBase / 100)) + (g * (vwgProtein / 100));
+    var resultingPct = (totalProteinGrams / wTotal) * 100;
+
+    show(resultCheck,
+      '<div class="answer">Resulting blend is <b>' + fmt(resultingPct, 2) + '%</b> protein</div>' +
+      '<div class="sub">' + fmt(baseFlourUsed, 1) + ' g base flour + ' + fmt(g, 1) + ' g gluten = ' + fmt(wTotal, 0) + ' g total (' + fmt(totalProteinGrams, 1) + ' g protein)</div>'
+    );
+  }
+
+  document.getElementById("calcCheck").addEventListener("click", calculateCheck);
+})();
+</script>
+</body>
+</html>
