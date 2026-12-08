@@ -5,30 +5,41 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>GlutenCalc: Flour Protein & Vital Wheat Gluten Substitution Calculator</title>
 <meta name="description" content="Free Vital Wheat Gluten substitution calculator for bakers. Find out how much base flour to replace with gluten to hit your target protein percentage without changing total recipe weight.">
-<meta name="theme-color" content="#4a2e1c">
+<meta name="theme-color" content="#2c3a47">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7025951190938036"
      crossorigin="anonymous"></script>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%234a2e1c'/%3E%3Cpath d='M32 14v36M32 22c-6-4-12-2-12 4s6 8 12 4M32 32c-6-4-12-2-12 4s6 8 12 4M32 22c6-4 12-2 12 4s-6 8-12 4M32 32c6-4 12-2 12 4s-6 8-12 4' stroke='%23c9952e' stroke-width='3.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
-<style>
-  :root {
-    --cream: #f6ecd9;
-    --paper: #fbf5e9;
-    --paper-edge: #e8d8bb;
-    --wood-dark: #3a2416;
-    --wood: #5a3a24;
-    --wood-light: #8a5a36;
-    --brown-ink: #3b2a1e;
-    --muted: #7a624c;
-    --rust: #a8462c;
-    --rust-dark: #87351f;
-    --mustard: #c9952e;
-    --sage: #6f7a4f;
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232c3a47'/%3E%3Cpath d='M32 14v36M32 22c-6-4-12-2-12 4s6 8 12 4M32 32c-6-4-12-2-12 4s6 8 12 4M32 22c6-4 12-2 12 4s-6 8-12 4M32 32c6-4 12-2 12 4s-6 8-12 4' stroke='%23d4a348' stroke-width='3.5' stroke-linecap='round' fill='none'/%3E%3C/svg%3E">
+  <style>
+    :root {
+    /* Creamy card & paper tones (kept warm & soft) */
+    --cream: #f4efe6;
+    --paper: #fbf8f2;
+    --paper-edge: #dfd8cb;
+
+    /* Greyish-blue dark tones (outer background, headers, active tabs) */
+    --wood-dark: #26323d;      /* Deep slate-blue (tab bar, active toggles, headings) */
+    --wood: #3b4b59;           /* Main page background (medium-dark greyish blue) */
+    --wood-light: #5c7082;     /* Muted blue-grey accent */
+
+    /* Ink & muted text */
+    --brown-ink: #242d35;      /* Deep charcoal-navy body text for crisp readability */
+    --muted: #5e6c78;          /* Cool slate-grey labels & captions */
+
+    /* Primary action button (rich steel-blue instead of rust) */
+    --rust: #3d6480;           /* Primary button & result highlight */
+    --rust-dark: #2c4a60;      /* Button bottom gradient & strong intro text */
+
+    /* Warm accents (bridges the cream and slate-blue nicely) */
+    --mustard: #c99638;        /* Focus rings & active toggle borders */
+    --sage: #5b7868;           /* Secondary badge accent */
+
     --radius: 18px;
-    --shadow: 0 2px 0 rgba(58, 36, 22, .25), 0 10px 24px -8px rgba(58, 36, 22, .45);
+    --shadow: 0 2px 0 rgba(25, 34, 43, .28), 0 10px 24px -8px rgba(25, 34, 43, .45);
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
     --slab: "Rockwell", "Roboto Slab", "Clarendon", "Courier New", Georgia, serif;
     --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   }
+
 
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
@@ -187,9 +198,9 @@
   .toggle .sub-lbl { font-family: var(--sans); font-size: 12px; color: var(--muted); }
   .toggle[aria-pressed="true"] {
     background: var(--wood-dark); border-color: var(--wood-dark); color: var(--cream);
-    box-shadow: 0 2px 0 #1e120a, inset 0 0 0 2px var(--mustard);
+    box-shadow: 0 2px 0 #1e120a, inset 0 0 0 2px var(--cream);
   }
-  .toggle[aria-pressed="true"] .sub-lbl { color: #e9d6b4; }
+  .toggle[aria-pressed="true"] .sub-lbl { color: var(--cream); }
   .toggle:active { transform: translateY(2px); box-shadow: none; }
 
   /* Primary button */
@@ -198,13 +209,13 @@
     width: 100%; min-height: 64px;
     border-radius: 16px;
     font-family: var(--slab); font-size: 21px; font-weight: 700; letter-spacing: .03em;
-    color: #fff7ea;
-    background: linear-gradient(180deg, #bd5536, var(--rust) 55%, var(--rust-dark));
-    box-shadow: 0 4px 0 #5f2414, 0 10px 18px -6px rgba(95,36,20,.6);
+    color: #f7fafc;
+    background: linear-gradient(180deg, #4b7899, var(--rust) 55%, var(--rust-dark));
+    box-shadow: 0 4px 0 #1e3444, 0 10px 18px -6px rgba(30, 52, 68, .55);
     text-shadow: 0 1px 0 rgba(0,0,0,.25);
     transition: transform .08s, box-shadow .08s;
   }
-  .btn:active { transform: translateY(4px); box-shadow: 0 0 0 #5f2414; }
+  .btn:active { transform: translateY(4px); box-shadow: 0 0 0 #1e3444; }
 
   :focus-visible { outline: 3px solid var(--mustard); outline-offset: 3px; }
 
@@ -498,6 +509,8 @@
   "use strict";
 
   var vwgProtein = 75;
+  var hasCalculatedBoost = false;
+  var hasCalculatedCheck = false;
 
   function fmt(n, decimals) {
     var d = decimals === undefined ? 1 : decimals;
@@ -526,25 +539,6 @@
     });
   });
 
-  // Preset pills
-  document.querySelectorAll(".pill").forEach(function (pill) {
-    pill.addEventListener("click", function () {
-      var input = document.getElementById(pill.getAttribute("data-target"));
-      input.value = pill.getAttribute("data-val");
-    });
-  });
-
-  // VWG Protein toggles
-  var vwgButtons = document.querySelectorAll("[data-vwg]");
-  vwgButtons.forEach(function (btn) {
-    btn.addEventListener("click", function () {
-      vwgProtein = parseFloat(btn.getAttribute("data-vwg"));
-      vwgButtons.forEach(function (b) {
-        b.setAttribute("aria-pressed", String(b === btn));
-      });
-    });
-  });
-
   function show(el, html) {
     el.innerHTML = html;
     el.classList.remove("pop");
@@ -555,6 +549,7 @@
   // Tab 1: Constant-Weight Substitution
   var resultBoost = document.getElementById("resultBoost");
   function calculateBoost() {
+    hasCalculatedBoost = true;
     var wTotal = parseFloat(document.getElementById("flourWeight").value);
     var pBase = parseFloat(document.getElementById("baseProtein").value);
     var pTarget = parseFloat(document.getElementById("targetProtein").value);
@@ -596,9 +591,21 @@
 
   document.getElementById("calcBoost").addEventListener("click", calculateBoost);
 
+  // Preset pills: update value and recalculate live if a result is already shown
+  document.querySelectorAll(".pill").forEach(function (pill) {
+    pill.addEventListener("click", function () {
+      var input = document.getElementById(pill.getAttribute("data-target"));
+      input.value = pill.getAttribute("data-val");
+      if (hasCalculatedBoost) {
+        calculateBoost();
+      }
+    });
+  });
+
   // Tab 2: Reverse check for constant-weight blend
   var resultCheck = document.getElementById("resultCheck");
   function calculateCheck() {
+    hasCalculatedCheck = true;
     var wTotal = parseFloat(document.getElementById("checkTotalWeight").value);
     var pBase = parseFloat(document.getElementById("checkBaseProtein").value);
     var g = parseFloat(document.getElementById("checkVwgWeight").value);
@@ -623,6 +630,23 @@
   }
 
   document.getElementById("calcCheck").addEventListener("click", calculateCheck);
+
+  // VWG Protein toggles: update percentage and refresh active tab result if already calculated
+  var vwgButtons = document.querySelectorAll("[data-vwg]");
+  vwgButtons.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      vwgProtein = parseFloat(btn.getAttribute("data-vwg"));
+      vwgButtons.forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b === btn));
+      });
+      if (hasCalculatedBoost) {
+        calculateBoost();
+      }
+      if (hasCalculatedCheck) {
+        calculateCheck();
+      }
+    });
+  });
 })();
 </script>
 </body>
